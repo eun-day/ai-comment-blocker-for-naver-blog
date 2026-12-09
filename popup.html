@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Comment Blocker for Naver Blog</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 320px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 13px;
+      color: #212529;
+      background: #ffffff;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge.ok {
+      background: #e6fcf5;
+      color: #087f5b;
+    }
+
+    .badge.empty {
+      background: #fff4e6;
+      color: #d9480f;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #03c75a;
+    }
+
+    .toggle-btn {
+      padding: 0 10px;
+      background: #f1f3f5;
+      color: #495057;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-btn:hover {
+      background: #e9ecef;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #03c75a;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #02b350;
+    }
+
+    .btn-danger {
+      flex: 0 0 auto;
+      background: #f8f9fa;
+      color: #c92a2a;
+      border: 1px solid #ffc9c9;
+    }
+
+    .btn-danger:hover {
+      background: #fff5f5;
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 12px;
+      color: #495057;
+      margin-bottom: 10px;
+    }
+
+    .status.error {
+      color: #c92a2a;
+    }
+
+    .status.success {
+      color: #087f5b;
+    }
+
+    .footer {
+      padding-top: 10px;
+      border-top: 1px solid #f1f3f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #868e96;
+    }
+
+    .footer a {
+      color: #1971c2;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-sep {
+      color: #ced4da;
+    }
+
+    .support-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .support-toggle {
+      width: 100%;
+      padding: 7px 10px;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .support-toggle:hover {
+      background: #f1f3f5;
+      color: #212529;
+    }
+
+    .support-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 12px;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+    }
+
+    .support-panel.open {
+      display: block;
+    }
+
+    .support-greeting {
+      font-size: 12px;
+      font-weight: 600;
+      color: #343a40;
+      margin-bottom: 10px;
+    }
+
+    .support-qr {
+      width: 176px;
+      height: 176px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e9ecef;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .support-caption {
+      font-size: 11px;
+      color: #6c757d;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="title">AI 댓글 차단 설정</span>
+    <span id="key-badge" class="badge empty">미설정</span>
+  </div>
+
+  <label class="field-label" for="api-key-input">Gemini API 키</label>
+  <div class="input-row">
+    <input
+      id="api-key-input"
+      type="password"
+      placeholder="Gemini API 키를 입력하세요"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" id="toggle-visibility-btn" class="toggle-btn">보기</button>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="save-btn" class="btn btn-primary">저장</button>
+    <button type="button" id="clear-btn" class="btn btn-danger">삭제</button>
+  </div>
+
+  <div id="status-msg" class="status"></div>
+
+  <div class="footer">
+    <span id="neighbor-info">동기화된 이웃: 0명</span>
+    <span class="footer-links">
+      <a href="https://blog.naver.com/loveprotocol/224506449395" target="_blank" rel="noopener noreferrer">
+        사용법 보기
+      </a>
+      <span class="footer-sep">·</span>
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+        API 키 발급받기
+      </a>
+    </span>
+  </div>
+
+  <div class="support-wrap">
+    <button type="button" id="support-toggle-btn" class="support-toggle" aria-expanded="false">
+      도움이 되셨다면 ☕ 커피 한 잔 응원하기
+    </button>
+    <div id="support-panel" class="support-panel">
+      <p class="support-greeting">응원해 주신 마음, 감사히 받겠습니다. 🙇‍♂️</p>
+      <img src="icons/support-qr.png" alt="카카오페이 응원 QR 코드" class="support-qr" />
+      <p class="support-caption">보내주신 응원은 기능 개선과 꾸준한 업데이트에 큰 힘이 됩니다. 🙏</p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
