@@ -4,3 +4,6 @@ Thumbs.db
 
 # Release packages
 *.zip
+
+# Local prompt eval dataset (contains real blog comments)
+tests/cases.json

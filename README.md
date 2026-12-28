@@ -18,7 +18,7 @@
 ## 스토어 배포용 패키징
 
 ```bash
-zip -r ai-comment-blocker-for-naver-blog-v1.0.2.zip \
+zip -r ai-comment-blocker-for-naver-blog-v1.0.3.zip \
   manifest.json background.js bridge.js content.js popup.html popup.js icons/ \
   -x "*.DS_Store"
 ```
